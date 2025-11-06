@@ -8,7 +8,27 @@ const cors = require('cors');
 const fccTestingRoutes = require('./routes/fcctesting.js');
 const runner = require('./test-runner.js');
 
+const helmet = require('helmet');
+
 const app = express();
+
+// Security headers
+app.use(helmet());
+// Prevent MIME sniffing
+app.use(helmet.noSniff());
+// Basic XSS filter header
+app.use(helmet.xssFilter());
+// Spoof powered-by header
+app.use(helmet.hidePoweredBy({ setTo: 'PHP 7.4.3' }));
+
+// Disable client-side caching for all responses
+app.use(function(req, res, next) {
+  res.set('Surrogate-Control', 'no-store');
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  next();
+});
 
 app.use('/public', express.static(process.cwd() + '/public'));
 app.use('/assets', express.static(process.cwd() + '/assets'));
